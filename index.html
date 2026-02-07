@@ -873,11 +873,15 @@
             z-index: 2001;
         }
 
-        .video-modal-content video {
+        .video-modal-content video,
+        .video-modal-content iframe {
             max-width: 100%;
+            width: 90vw;
+            height: 50.625vw;
             max-height: 85vh;
             border-radius: 10px;
             box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8);
+            border: none;
         }
 
         .video-modal-close {
@@ -1052,9 +1056,9 @@
             </div>
             
             <div class="portfolio-grid">
-                <div class="portfolio-card reveal" onclick="openVideoModal('videos/portfolio-1.mp4')">
+                <div class="portfolio-card reveal" onclick="openVideoModal(getYouTubeId(1))">
                     <div class="portfolio-thumbnail">
-                        <img id="thumb-1" src="thumbnails/portfolio-1.jpeg" alt="Enterprise Product Launch">
+                        <img id="thumb-1" src="" alt="Enterprise Product Launch" onerror="this.src='thumbnails/portfolio-1.jpeg'">
                         <div class="play-icon">▶</div>
                         <label class="thumbnail-upload-btn" onclick="event.stopPropagation()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1073,9 +1077,9 @@
                     </div>
                 </div>
 
-                <div class="portfolio-card reveal" onclick="openVideoModal('videos/portfolio-2.mp4')">
+                <div class="portfolio-card reveal" onclick="openVideoModal(getYouTubeId(2))">
                     <div class="portfolio-thumbnail">
-                        <img id="thumb-2" src="thumbnails/portfolio-2.jpeg" alt="Corporate Brand Story">
+                        <img id="thumb-2" src="" alt="Corporate Brand Story" onerror="this.src='thumbnails/portfolio-2.jpeg'">
                         <div class="play-icon">▶</div>
                         <label class="thumbnail-upload-btn" onclick="event.stopPropagation()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1094,9 +1098,9 @@
                     </div>
                 </div>
 
-                <div class="portfolio-card reveal" onclick="openVideoModal('videos/portfolio-3.mp4')">
+                <div class="portfolio-card reveal" onclick="openVideoModal(getYouTubeId(3))">
                     <div class="portfolio-thumbnail">
-                        <img id="thumb-3" src="thumbnails/portfolio-3.jpeg" alt="Commercial Campaign">
+                        <img id="thumb-3" src="" alt="Commercial Campaign" onerror="this.src='thumbnails/portfolio-3.jpeg'">
                         <div class="play-icon">▶</div>
                         <label class="thumbnail-upload-btn" onclick="event.stopPropagation()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1287,10 +1291,7 @@
         <div class="video-modal-backdrop" onclick="closeVideoModal()"></div>
         <div class="video-modal-content">
             <button class="video-modal-close" onclick="closeVideoModal()" aria-label="Close">×</button>
-            <video id="modalVideo" controls autoplay playsinline>
-                <source src="" type="video/mp4">
-                Your browser does not support the video tag.
-            </video>
+            <div id="modalVideoContainer"></div>
         </div>
     </div>
 
@@ -1333,21 +1334,40 @@
             });
         });
 
-        // Video modal - works with your videos when deployed (relative paths)
-        function openVideoModal(videoSrc) {
+        // YouTube Video Links - Paste your video ID or full YouTube URL
+        // Example: 'dQw4w9WgXcQ' or 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+        const YOUTUBE_VIDEOS = [
+            'https://youtu.be/EJW3V_zcKCM?si=X6SUin50Ci9aE6qk',  // Video 1 - Enterprise Product Launch (paste your YouTube link)
+            'https://youtu.be/oPTlW0_7nOI?si=eoeaPxw77u5CLuwD',  // Video 2 - Corporate Brand Story
+            'https://youtu.be/sAlX85rKv5Q?si=fsDurHJp3maXYJaU',  // Video 3 - Commercial Campaign
+        ];
+
+        function getYouTubeId(index) {
+            const val = YOUTUBE_VIDEOS[index - 1] || '';
+            if (!val) return null;
+            const match = val.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : val;
+        }
+
+        function getYouTubeThumbnail(videoId) {
+            if (!videoId) return null;
+            return 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
+        }
+
+        // Video modal - plays YouTube videos
+        function openVideoModal(videoId) {
+            if (!videoId) { alert('Add your YouTube video ID in the YOUTUBE_VIDEOS array (see index.html)'); return; }
             const modal = document.getElementById('videoModal');
-            const video = document.getElementById('modalVideo');
-            video.src = videoSrc;
+            const container = document.getElementById('modalVideoContainer');
+            container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
-            video.play().catch(() => {}); // Autoplay may be blocked, user can click play
         }
 
         function closeVideoModal() {
             const modal = document.getElementById('videoModal');
-            const video = document.getElementById('modalVideo');
-            video.pause();
-            video.src = '';
+            const container = document.getElementById('modalVideoContainer');
+            container.innerHTML = '';
             modal.classList.remove('active');
             document.body.style.overflow = '';
         }
@@ -1359,8 +1379,23 @@
             if (e.key === 'Escape') closeVideoModal();
         });
 
-        // Thumbnail upload - saves to localStorage (YouTube size: 1280×720)
-        const THUMB_DEFAULTS = { 1: 'thumbnails/portfolio-1.jpeg', 2: 'thumbnails/portfolio-2.jpeg', 3: 'thumbnails/portfolio-3.jpeg' };
+        // Thumbnails - YouTube auto or custom upload
+        const THUMB_FALLBACKS = { 1: 'thumbnails/portfolio-1.jpeg', 2: 'thumbnails/portfolio-2.jpeg', 3: 'thumbnails/portfolio-3.jpeg' };
+
+        function initThumbnails() {
+            [1, 2, 3].forEach(id => {
+                const saved = localStorage.getItem('portfolio-thumb-' + id);
+                if (saved) {
+                    document.getElementById('thumb-' + id).src = saved;
+                } else {
+                    const ytId = getYouTubeId(id);
+                    const thumb = getYouTubeThumbnail(ytId);
+                    if (thumb) document.getElementById('thumb-' + id).src = thumb;
+                    else document.getElementById('thumb-' + id).src = THUMB_FALLBACKS[id];
+                }
+            });
+        }
+        initThumbnails();
 
         function handleThumbnailUpload(event, id) {
             const file = event.target.files?.[0];
@@ -1391,13 +1426,6 @@
             reader.readAsDataURL(file);
         }
 
-        function loadSavedThumbnails() {
-            [1, 2, 3].forEach(id => {
-                const saved = localStorage.getItem('portfolio-thumb-' + id);
-                if (saved) document.getElementById('thumb-' + id).src = saved;
-            });
-        }
-        loadSavedThumbnails();
     </script>
 </body>
 </html>
